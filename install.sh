@@ -43,12 +43,6 @@
 # English for any other, and asked once when there is no locale at all.
 # `--lang de` or `--lang en` decides it outright.
 #
-# A handover archive from the system this one replaces (ADR 39), an
-# uebergabe-*.zip lying where it was started, in /root or in the home of
-# whoever ran sudo, is copied into the installation's inbox without a
-# question, said in the summary and named at the end. It is read in the
-# browser; there is no second way to read it at a terminal.
-#
 # Starting again on a machine that already has an installation:
 #
 #   sudo sh install.sh --fresh
@@ -86,10 +80,6 @@ RELEASE_TAG="${SERVICEOPS_RELEASE:-latest}"
 # before anything is written.
 TYPESETTER_IMAGE="${SERVICEOPS_TYPESETTER_IMAGE:-}"
 INSTALL_DIR="${SERVICEOPS_DIR:-/opt/serviceops}"
-
-# Where this was started from. The script moves into the installation to
-# start it; an archive named, or lying, where the person stood is found here.
-STARTED_IN="$PWD"
 
 # ---------------------------------------------------------------- the words --
 #
@@ -334,8 +324,6 @@ de summary.fetch sich beim Lizenzserver anmelden, von ihm den Schlüssel für di
 en summary.fetch register with the licence server, take from it the key of the newest version your licence covers, fetch that version from @RELEASE@ and open it
 de summary.write die Installation nach @DIR@ schreiben
 en summary.write write the installation to @DIR@
-de summary.inbox @FILE@ in den Übernahmeordner legen; das Original bleibt, wo es ist
-en summary.inbox lay @FILE@ into the inbox; the original stays where it is
 de summary.restore @FILE@ zurückspielen, mit dem angegebenen Backup-Schlüssel
 en summary.restore put @FILE@ back into it, locked with the backup key you gave
 de summary.https https://@DOMAIN@ ausliefern und das Zertifikat selbst holen
@@ -475,8 +463,6 @@ de result.done Fertig: ServiceOps @VERSION@ läuft.
 en result.done Done: ServiceOps @VERSION@ is running.
 de result.next_setup diesen Link öffnen, dort Ihr Konto anlegen; alles Weitere geht im Browser: @LINK@
 en result.next_setup open this link and make your account there; everything else is done in the browser: @LINK@
-de result.inbox @FILE@ liegt im Übernahmeordner @DIR@; der Assistent bietet es nach dem ersten Konto an.
-en result.inbox @FILE@ is in the inbox @DIR@; the assistant offers it once the first account exists.
 de result.next_restored @ORIGIN@ öffnen und mit einem Konto aus der Sicherung anmelden.
 en result.next_restored open @ORIGIN@ and sign in with an account from the backup.
 TEXTS
@@ -861,17 +847,6 @@ fi
 # screen that would send something says so.
 MAILER_DSN='null://null'
 
-# The newest uebergabe-*.zip where somebody is likely to have put one. Not on
-# a restore, which brings its own records back.
-newest_archive() {
-    _home="$(getent passwd "${SUDO_USER:-root}" 2>/dev/null | cut -d: -f6 || true)"
-    # shellcheck disable=SC2012 # names we made up; ls -t is the point
-    ls -t "$STARTED_IN"/uebergabe-*.zip /root/uebergabe-*.zip "${HOME:-/root}"/uebergabe-*.zip \
-        "${_home:-/root}"/uebergabe-*.zip 2>/dev/null | head -1 || true
-}
-ARCHIVE=''
-[ "$RESTORE" = yes ] || ARCHIVE="$(newest_archive)"
-
 # -------------------------------------------------------- what will happen --
 
 NEEDS_DOCKER='no'
@@ -918,7 +893,6 @@ say "  $(t summary.do)"
 [ "$NEEDS_AGE" = yes ] && say "  - $(t summary.age)"
 say "  - $(t summary.fetch RELEASE "$RELEASE_REPOSITORY:$RELEASE_TAG")"
 say "  - $(t summary.write DIR "$INSTALL_DIR")"
-[ -z "$ARCHIVE" ] || say "  - $(t summary.inbox FILE "$ARCHIVE")"
 [ "$RESTORE" = yes ] && say "  - $(t summary.restore FILE "$BACKUP_FILE")"
 [ "$PROXY_PROFILE" = caddy ] && say "  - $(t summary.https DOMAIN "$DOMAIN")"
 say "  - $(t summary.register)"
@@ -1174,18 +1148,11 @@ chmod 700 "$INSTALL_DIR"
 # attachment. PostgreSQL and Caddy look after their own directories.
 chown 33:33 "$INSTALL_DIR"/data/files "$INSTALL_DIR"/data/backups
 
-# The inbox: where an archive found on this machine waits for the setup in
-# the browser to read it (#280, #283), inside the one writable directory and
-# readable by the application alone. A copy: the operator's own file stays
-# theirs.
-INBOX="$INSTALL_DIR/data/files/inbox"
-if [ -n "$ARCHIVE" ]; then
-    mkdir -p "$INBOX"
-    cp "$ARCHIVE" "$INBOX/"
-    chown -R 33:33 "$INBOX"
-    chmod 750 "$INBOX"
-    chmod 640 "$INBOX/$(basename "$ARCHIVE")"
-fi
+# The open models fetched for smart suggestions (#597, ADR 435), beside the
+# file store and in no backup: the worker writes them, the model container
+# reads them.
+mkdir -p "$INSTALL_DIR"/data/models
+chown 33:33 "$INSTALL_DIR"/data/models
 
 for file in compose.yaml compose.traefik.yaml Caddyfile serviceops; do
     cp "$WORK/bundle/deploy/$file" "$INSTALL_DIR/$file"
@@ -1202,6 +1169,13 @@ if [ -d "$WORK/bundle/deploy/routing" ]; then
     cp "$WORK/bundle/deploy/routing/Dockerfile" "$WORK/bundle/deploy/routing/routing.sh" "$INSTALL_DIR/routing/"
     chown 33:33 "$INSTALL_DIR/data/files/routing"
     PROFILES="$PROXY_PROFILE${PROXY_PROFILE:+,}routing,vroom"
+fi
+# The model container's script is laid down, and the container left off:
+# "serviceops smart-model on" fetches its image and starts it, for whoever
+# wants a model on this server (ADR 435).
+if [ -f "$WORK/bundle/deploy/smart-model/serve.sh" ]; then
+    mkdir -p "$INSTALL_DIR/smart-model"
+    cp "$WORK/bundle/deploy/smart-model/serve.sh" "$INSTALL_DIR/smart-model/serve.sh"
 fi
 # The page Caddy shows while the app does not answer (ticket #248).
 mkdir -p "$INSTALL_DIR/maintenance"
@@ -1357,10 +1331,11 @@ rm -f "$WORK/installation.pem"
 # takes minutes, and one that does not build stops nothing else.
 COMPOSE_PROFILES="$FIRST_PROFILES" docker compose up -d --wait
 
-if [ "$PROFILES" != "$FIRST_PROFILES" ]; then
+case ",$PROFILES," in *,routing,*)
     note "$(t start.routing)"
     docker compose up -d --build routing >/dev/null 2>&1 || note "$(t start.routing_failed)"
-fi
+    ;;
+esac
 
 step "$(t licence.step)"
 
@@ -1434,10 +1409,6 @@ else
     printf '  %s%s%s\n\n' "$bold" "$(t result.backup_title)" "$off"
     printf '    %s\n\n' "$BACKUP_SECRET"
     para "$(t result.backup_why)"
-    if [ -n "$ARCHIVE" ]; then
-        say ''
-        para "$(t result.inbox FILE "$(basename "$ARCHIVE")" DIR "$INBOX")"
-    fi
     say ''
     para "$(t result.setup_once)"
     NEXT="$(t result.next_setup LINK "$ORIGIN/setup?token=$SETUP_TOKEN")"
