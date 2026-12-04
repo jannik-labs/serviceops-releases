@@ -38,3 +38,7 @@ You can also update from within ServiceOps: *Administration → Updates*.
 The software comes as an encrypted bundle in a public registry. The key that
 opens a version comes from the licence server, and only for versions your
 licence covers. Nothing about your business is sent there.
+
+## License
+
+Proprietary. You may use this installer only with a valid ServiceOps licence; see [LICENSE](LICENSE). No warranty. Files in `third-party-sources/` keep their own licences.

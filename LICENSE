@@ -1,0 +1,28 @@
+ServiceOps Installer
+Copyright (c) 2026 Jannik Lipke. All rights reserved.
+
+This repository is published so that licensees can download and read the
+installer before running it. Publication does not grant any licence.
+
+1. Use. You may download, inspect and run the files in this repository only
+   to install, operate, update and remove ServiceOps under a valid ServiceOps
+   licence granted to you by the copyright holder, and only for as long as
+   that licence is valid. Any other use requires prior written permission.
+
+2. Restrictions. Without prior written permission you may not copy (except
+   as needed for the use in section 1), modify, distribute, sublicense, sell
+   or otherwise make the files available to third parties.
+
+3. No warranty. The files are provided "as is", without warranty of any
+   kind, express or implied, including but not limited to the warranties of
+   merchantability, fitness for a particular purpose and non-infringement.
+   To the extent permitted by applicable law, the copyright holder is not
+   liable for any claim, damages or other liability arising from or in
+   connection with the files or their use. Mandatory liability under
+   applicable law (for example for intent or gross negligence) remains
+   unaffected. Any further terms are governed solely by your licence
+   agreement.
+
+4. Third-party components. Files in the directory `third-party-sources/`
+   are third-party software under their own licences, which this notice
+   does not change.
