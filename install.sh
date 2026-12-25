@@ -445,8 +445,8 @@ en licence.later The installation runs anyway and asks again every day; until th
 
 de result.backup_title BACKUP-SCHLÜSSEL - einmal angezeigt, bitte zusätzlich aufbewahren
 en result.backup_title BACKUP KEY - shown once, keep a copy of it
-de result.backup_why Ohne ihn ist jede Sicherung dieser Installation unlesbar. Diese Installation hält ihn selbst, damit sie Sicherungen im Tool einspielen kann; geht der Server verloren, ist er mit ihm weg. Bewahren Sie ihn deshalb auch dort auf, wo er diesen Server überlebt: in einem Passwortmanager, auf Papier in einem anderen Gebäude.
-en result.backup_why Without it, every backup this installation makes is unreadable. This installation holds it itself, so that a backup can be put back from the tool; if the server is lost, it is lost with it. So keep it somewhere that survives this machine as well: a password manager, a piece of paper in a different building.
+de result.backup_why Ohne ihn öffnet niemand eine Sicherung dieser Installation, auch der Hersteller nicht. Diese Installation hält ihn selbst, damit sie Sicherungen im Tool einspielen kann; geht der Server verloren, ist er mit ihm weg. Bewahren Sie ihn deshalb auch dort auf, wo er diesen Server überlebt: in einem Passwortmanager, auf Papier in einem anderen Gebäude. Das Notfallblatt dafür gibt es im Tool unter Verwaltung, System, Datensicherung.
+en result.backup_why Without it nobody opens a backup of this installation, not even the maker. This installation holds it itself, so that a backup can be put back from the tool; if the server is lost, it is lost with it. So keep it somewhere that survives this machine as well: a password manager, a piece of paper in a different building. The emergency sheet for it is in the tool under Administration, System, Backup.
 de result.commands Danach, auf diesem Server:
 en result.commands Then, on this machine:
 de result.doctor was nicht stimmt, wenn etwas nicht stimmt
@@ -1285,14 +1285,9 @@ SERVICEOPS_VROOM_URL=http://vroom:3000
 # tool (ADR 166).
 SERVICEOPS_BACKUP_KEY=$BACKUP_PUBLIC
 
-# Where a copy goes, off this machine. Empty means backups stay here, which
-# is no protection at all against this machine being gone. Fill these in and
-# run "serviceops backup" to try it.
-SERVICEOPS_BACKUP_S3_ENDPOINT=
-SERVICEOPS_BACKUP_S3_REGION=
-SERVICEOPS_BACKUP_S3_BUCKET=
-SERVICEOPS_BACKUP_S3_KEY=
-SERVICEOPS_BACKUP_S3_SECRET=
+# Where a copy goes off this machine is chosen in the tool, under
+# Administration, Backup. Until it is, backups stay here, which is no
+# protection at all against this machine being gone.
 ENV
 chmod 600 "$INSTALL_DIR/.env"
 umask 022
