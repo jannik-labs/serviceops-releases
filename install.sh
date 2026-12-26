@@ -148,7 +148,7 @@ de fresh.step Ganz von vorn
 en fresh.step Starting afresh
 de fresh.label Die bestehende Installation löschen
 en fresh.label Deleting the existing installation
-de fresh.what ACHTUNG: --fresh löscht ALLES der bestehenden Installation: die Datenbank mit allen Kunden, Maschinen, Vorgängen und Berichten, alle Dateien und Fotos, alle Sicherungen auf diesem Server, die Einstellungen in .env, dazu ihre Container und Volumes. Das lässt sich nicht rückgängig machen.
+de fresh.what ACHTUNG: --fresh löscht ALLES der bestehenden Installation: die Datenbank mit allen Kunden, Maschinen, Tickets und Berichten, alle Dateien und Fotos, alle Sicherungen auf diesem Server, die Einstellungen in .env, dazu ihre Container und Volumes. Das lässt sich nicht rückgängig machen.
 en fresh.what CAREFUL: --fresh deletes EVERYTHING of the existing installation: the database with every customer, machine, case and report, every file and photograph, every backup on this machine, the settings in .env, and its containers and volumes. It cannot be undone.
 de fresh.recommended was Sie behalten wollen, vorher von diesem Server kopieren, mindestens die neueste Sicherung (beide Dateien). Gelöscht wird erst, nachdem das neue Release geöffnet ist, unmittelbar bevor die neue Installation angelegt wird.
 en fresh.recommended copy what you want to keep off this machine first, at least the newest backup (both files). Nothing is deleted until the new release has been opened, right before the new installation is laid down.
@@ -231,7 +231,7 @@ de backup_file.files_half Das ist die Hälfte mit den Anhängen. Bitte die Daten
 en backup_file.files_half That is the attachments half. Name the rows half, @ROWS@, with this one beside it.
 de backup_file.no_files_half Neben ihr liegt keine @FILES@; Anhänge kommen dann nicht zurück.
 en backup_file.no_files_half There is no @FILES@ beside it, so no attachments will come back.
-de backup_file.rows_alone Nur die Datensätze zurückspielen?
+de backup_file.rows_alone Nur die Datensätze wiederherstellen?
 en backup_file.rows_alone Put back the rows alone?
 de backup_file.rows_alone_no Es wurde nichts verändert. Die Hälfte mit den Anhängen neben die Datensätze kopieren und erneut starten.
 en backup_file.rows_alone_no Nothing was changed. Copy the files half beside the rows and run this again.
@@ -324,7 +324,7 @@ de summary.fetch sich beim Lizenzserver anmelden, von ihm den Schlüssel für di
 en summary.fetch register with the licence server, take from it the key of the newest version your licence covers, fetch that version from @RELEASE@ and open it
 de summary.write die Installation nach @DIR@ schreiben
 en summary.write write the installation to @DIR@
-de summary.restore @FILE@ zurückspielen, mit dem angegebenen Backup-Schlüssel
+de summary.restore @FILE@ wiederherstellen, mit dem angegebenen Backup-Schlüssel
 en summary.restore put @FILE@ back into it, locked with the backup key you gave
 de summary.https https://@DOMAIN@ ausliefern und das Zertifikat selbst holen
 en summary.https serve https://@DOMAIN@, obtaining the certificate itself
@@ -377,9 +377,9 @@ de assemble.step Die Anwendung wird zusammengesetzt
 en assemble.step Assembling the application
 de assemble.no_base Das Basis-Image @IMAGE@ ließ sich nicht holen. Es muss auf ghcr.io öffentlich sein, und dieser Server muss es erreichen.
 en assemble.no_base Could not fetch the base image @IMAGE@. It has to be public on ghcr.io, and this machine has to reach it.
-de assemble.no_typesetter Der Setzer @IMAGE@ ließ sich nicht holen. Ohne ihn lässt sich kein Dokument erzeugen, deshalb wird nicht installiert. Er muss auf ghcr.io öffentlich sein, und dieser Server muss es erreichen.
+de assemble.no_typesetter Die PDF-Erzeugung @IMAGE@ ließ sich nicht holen. Ohne sie lässt sich kein Dokument erstellen, deshalb wird nicht installiert. Das Image muss auf ghcr.io öffentlich sein, und dieser Server muss es erreichen.
 en assemble.no_typesetter Could not fetch the typesetter @IMAGE@. Without it no document can be made, so nothing is installed. It has to be public on ghcr.io, and this machine has to reach it.
-de assemble.no_typesetter_named Dieses Release nennt keinen Setzer. Ohne ihn lässt sich kein Dokument erzeugen, deshalb wird nicht installiert. Sagen Sie es dem Hersteller.
+de assemble.no_typesetter_named Dieses Release nennt keine PDF-Erzeugung. Ohne sie lässt sich kein Dokument erstellen, deshalb wird nicht installiert. Sagen Sie es dem Hersteller.
 en assemble.no_typesetter_named This release names no typesetter. Without it no document can be made, so nothing is installed. Tell the maker.
 de assemble.failed Das Zusammensetzen ist fehlgeschlagen. Die Ausgabe oben sagt, warum.
 en assemble.failed Assembling the image failed. The output above says why.
@@ -445,7 +445,7 @@ en licence.later The installation runs anyway and asks again every day; until th
 
 de result.backup_title BACKUP-SCHLÜSSEL - einmal angezeigt, bitte zusätzlich aufbewahren
 en result.backup_title BACKUP KEY - shown once, keep a copy of it
-de result.backup_why Ohne ihn öffnet niemand eine Sicherung dieser Installation, auch der Hersteller nicht. Diese Installation hält ihn selbst, damit sie Sicherungen im Tool einspielen kann; geht der Server verloren, ist er mit ihm weg. Bewahren Sie ihn deshalb auch dort auf, wo er diesen Server überlebt: in einem Passwortmanager, auf Papier in einem anderen Gebäude. Das Notfallblatt dafür gibt es im Tool unter Verwaltung, System, Datensicherung.
+de result.backup_why Ohne ihn öffnet niemand eine Sicherung dieser Installation, auch der Hersteller nicht. Diese Installation hält ihn selbst, damit sie Sicherungen selbst wiederherstellen kann; geht der Server verloren, ist er mit ihm weg. Bewahren Sie ihn deshalb auch dort auf, wo er diesen Server überlebt: in einem Passwortmanager, auf Papier in einem anderen Gebäude. Das Notfallblatt dafür gibt es im Tool unter Verwaltung, System, Datensicherung.
 en result.backup_why Without it nobody opens a backup of this installation, not even the maker. This installation holds it itself, so that a backup can be put back from the tool; if the server is lost, it is lost with it. So keep it somewhere that survives this machine as well: a password manager, a piece of paper in a different building. The emergency sheet for it is in the tool under Administration, System, Backup.
 de result.commands Danach, auf diesem Server:
 en result.commands Then, on this machine:
